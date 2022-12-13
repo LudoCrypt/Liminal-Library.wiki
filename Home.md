@@ -19,7 +19,10 @@ dependencies {
 ```
 You must also go into your libs.versions.toml
 ```toml
+[versions]
 limlib_base = "7.1.0"
+
+[libraries]
 ludocrypt_limlib_effects = { module = "com.github.LudoCrypt.Liminal-Library:limlib_effects", version.ref = "limlib_base" }
 ludocrypt_limlib_registry = { module = "com.github.LudoCrypt.Liminal-Library:limlib_registry", version.ref = "limlib_base" }
 ludocrypt_limlib_render = { module = "com.github.LudoCrypt.Liminal-Library:limlib_render", version.ref = "limlib_base" }
@@ -38,6 +41,9 @@ dependencies {
 }
 ```
 ```toml
+[versions]
 ladysnake_satin = "1.10.0"
+
+[libraries]
 ladysnake_satin = { module = "io.github.ladysnake:satin", version.ref = "ladysnake_satin" }
 ```
