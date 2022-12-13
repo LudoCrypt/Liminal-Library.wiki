@@ -1,4 +1,4 @@
-Welcome to the LimLib wiki! Here you can find all the information about Limlib and how to use it! We will quickly go over what exactly you can do with Limlib and which modules have what features.
+Welcome to the LimLib wiki! Here you can find all the information about Limlib and how to use it! First things first, lets get you installed with Limlib in the first place!
 ### Installation
 Limlib is a Quilt library, so it is currently only compatible with Quilt and not Fabric.
 
