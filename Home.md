@@ -12,6 +12,7 @@ repositories {
 
 dependencies {
     modImplementation libs.ludocrypt.limlib
+    include libs.ludocrypt.limlib
 }
 ```
 You must also go into your libs.versions.toml
