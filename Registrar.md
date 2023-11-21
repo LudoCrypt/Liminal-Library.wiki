@@ -36,4 +36,4 @@ public class MyRegistrar implements LimlibRegistrar {
 
 }
 ```
-The `LimlibRegistryHooks#hook` method takes in two parameters: The registry key of the registry you want to modify; then The actual hook. This hook has three parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; and The actual registry itself. Note that this is called _before_ that registry is filled up.
+The `LimlibRegistryHooks#hook` method takes in two parameters: The registry key of the registry you want to modify; then The actual hook. This hook has three parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; and The actual registry itself. Note that this is called _after_ that registry is filled up.
