@@ -1,11 +1,12 @@
 # Dimension Registration
 In limlib, registering a dimension has never been easier! First, get familiar with the [Registrar.](https://github.com/LudoCrypt/Liminal-Library/wiki/Registrar#use) Then come back.
+
 ## Limlib World
 To create a new dimension, you have to register a `LimlibWorld` inside your registrar class. Which might look something like this:
 ```java
 public class MyRegistrar implements LimlibRegistrar {
 	
-	public static final Identifier MY_WORLD_ID = new Identifier("modid:myworld");
+	public static final Identifier MY_WORLD_ID = new Identifier("modid", "myworld");
 
 	public static final LimlibWorld MY_WORLD =
 	new LimlibWorld(
@@ -57,11 +58,10 @@ This defines how biomes are generated in the world. Most liminal dimensions will
 You must define your biome source as an argument to your ChunkGenerator.
 
 #### Biome
-The biome of the world mostly defines aesthetic properties of the world (through, like fog and water color. 
-It also technically defines how biomes are [carved](https://minecraft.wiki/w/Custom_carver) and how [features](https://minecraft.wiki/w/Placed_feature) are placed,
-but in limlib one usually moves that responsability to the ChunkGenerator, so all is good.
+The biome of the world mostly defines aesthetic properties of the world, like fog and water color. 
+It also technically defines how biomes are [carved](https://minecraft.wiki/w/Custom_carver) and how [features](https://minecraft.wiki/w/Placed_feature) are placed, but in limlib one usually moves that responsability to the ChunkGenerator, so all is good.
 
-Here's some boilerplate to set up a custom biome
+Here's some boilerplate to set up a custom biome:
 
 ```java
 public class MyBiome {
