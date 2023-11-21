@@ -1,43 +1,39 @@
 # Chunk Generators
 ### What?
-You may ask, absolutely theoretic crowd associate.
+You may ask, absolutely theoretical crowd associate.
 
 A chunk generator is what is responsible for actually generating the terrain of your world.
-In limlib, they are generally used as maze builders, or randomly picking structures from a pool and using them
-to build the world.
+In limlib, they are generally used as maze builders, or placing nbt files with a little more control than what structure generation does.
 
 ## Creating a Chunk Generator
-To create a chunk generator, it's as easy as making a class which extends AbstractNbtChunkGenerator, which can be done
-more or less like so (with a bit of boilerplate):
+To create a chunk generator, it's as easy as making a class which extends `LiminalChunkGenerator`, or if you want to use nbt's, `AbstractNbtChunkGenerator`. Here is an example of an nbt chunk generator.
 
 ```java
 public class LevelZeroChunkGenerator extends AbstractNbtChunkGenerator {
 
 	public static final Codec<LevelZeroChunkGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
 		return instance.group(BiomeSource.CODEC.fieldOf("biome_source").stable().forGetter((chunkGenerator) -> {
-			return chunkGenerator.biomeSource;
+			return chunkGenerator.populationSource;
+		}), NbtGroup.CODEC.fieldOf("nbt_group").stable().forGetter((chunkGenerator) -> {
+			return chunkGenerator.nbtGroup;
 		})).apply(instance, instance.stable(LevelZeroChunkGenerator::new));
 	});
 
-	public LevelZeroChunkGenerator(BiomeSource source) {
-		super(source, getNbtGroup());
+	public LevelZeroChunkGenerator(BiomeSource biomeSource) {
+		super(biomeSource, createGroup());
 	}
 
-	public static NbtGroup getNbtGroup() {
-		return NbtGroup.Builder.create(BackroomsDimensions.LEVEL_ZERO_ID).build();
-	}
-	
-	@Override
-	public CompletableFuture<Chunk> populateNoise(ChunkRegion chunkRegion, ChunkStatus targetStatus, Executor executor,
-												  ServerWorld world, ChunkGenerator generator, StructureTemplateManager structureTemplateManager,
-												  ServerLightingProvider lightingProvider, Function<Chunk, CompletableFuture<Either<Chunk,
-			ChunkHolder.Unloaded>>> fullChunkConverter, List<Chunk> chunks, Chunk chunk) {
-		BlockPos start = chunk.getPos().getStartPos();
-		
-		return CompletableFuture.completedFuture(chunk);
+	public LevelZeroChunkGenerator(BiomeSource biomeSource, NbtGroup group) {
+		super(biomeSource, group);
 	}
 
-	// Ignore the boilerplate
+	public static NbtGroup createGroup() {
+		return NbtGroup.Builder.create(MyRegistrar.MY_WORLD_ID)
+				.with("level_zero_default", 1, 7)
+				.with("level_zero_bottom", "level_zero_bottom_a", "level_zero_bottom_b", "level_zero_bottom_extra")
+				.with("level_zero_top")
+				.build();
+	}
 
 	@Override
 	protected Codec<? extends ChunkGenerator> getCodec() {
@@ -45,8 +41,18 @@ public class LevelZeroChunkGenerator extends AbstractNbtChunkGenerator {
 	}
 
 	@Override
+	public CompletableFuture<Chunk> populateNoise(ChunkRegion region, ChunkStatus targetStatus, Executor executor, ServerWorld world, ChunkGenerator generator, StructureTemplateManager structureTemplateManager, ServerLightingProvider lightingProvider, Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter, List<Chunk> chunks, Chunk chunk) {
+		return CompletableFuture.completedFuture(chunk);
+	}
+
+	@Override
+	public int getChunkDistance() {
+		return 1;
+	}
+
+	@Override
 	public int getWorldHeight() {
-		return 96;
+		return 384;
 	}
 
 	@Override
@@ -59,20 +65,16 @@ public class LevelZeroChunkGenerator extends AbstractNbtChunkGenerator {
 		return 0;
 	}
 
+	@Override
+	public void method_40450(List<String> list, RandomState randomState, BlockPos pos) {}
+
 }
 ```
 
-Has the boilerplate scared you away yet? Don't worry, this is the last time you'll have to endure it (for now).
+Now all of this might seem like a lot, but there's only a few things you really need to know! We're going to explain every method here and what it does and how you might need to use it.
 
-Right now, the method we're going to focus on is populateNoise. It is called on the generation of every chunk,
-and is responsible for generating the terrain. If you were to boot up the game now, your dimension would be working
-(assuming you followed the part on registering your dimension), but it'd be empty, *empty void for millions of kilometres on end,* ***a true liminal space***.
+`populateNoise` is called on the generation of every chunk, and is responsible for generating the terrain. If you were to boot up the game now, your world would be empty! This is because we're not doing anything to the chunk.
 
-But you surely want something more exciting, so lets continue.
+Now let's see what we can do with nbt's! If you don't know, nbt files are minecraft's way of storing structures. You can make these using a structure block, simply build your structure, place a structure block, figure out the right bounds, and click save! These are saved in the world folder, under 'generated' subfolder. If you want to look at the inside of your nbt, See [Nbt Explorer.](https://github.com/jaquadro/NBTExplorer/releases)
 
-## Creating a custom structure and adding it to the world.
-
-### WIP, my hand got tired :(
-
-***
-Written by Clomclem
+Now to actually use these in our code, we first need to look at the `createGroup` method, and what an NbtGroup is. An NbtGroup here is a container for every nbt your chunk generator should want to use, as well as sorting them into categories when applicable. Say you had a few different kinds of pieces, for example in a maze, you'd need 5 different types of pieces. A ╻ piece, A ┏ piece, A ┳ piece, A ━ piece, and A ╋ piece. Every piece in a maze can be made up with these five patterns using rotations if necessary. To have variation, you'd want multiple different builds of this same piece but with slightly different stuff on it! An NbtGroup lets us streamline this! In the NbtGroup builder, using the `with` function lets you add a 'group' with a list of entries. 
