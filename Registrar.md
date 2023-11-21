@@ -38,7 +38,7 @@ public class MyRegistrar implements LimlibRegistrar {
 
 }
 ```
-The `LimlibRegistryHooks#hook` method takes in two parameters: The registry key of the registry you want to modify; then The actual hook. This hook has three parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; and The actual registry itself. Note that this is called _after_ that registry is filled up.
+This `LimlibRegistryHooks#hook` method takes in two parameters: The registry key of the registry you want to modify; then The actual hook. This hook has three parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; and The actual registry itself. Note that this is called _after_ that registry is filled up.
 
 ***
 Now say you want to be a little mischievous? And edit a registry as its being read! Well, look no further!~ You can use a different kind of hook to change a jsonElement as its being read from the loaded datapacks. Here's an example for changing every biomes' sky color to be red.
@@ -52,3 +52,4 @@ LimlibRegistryHooks.hook(RegistryKeys.BIOME, (infoLookup, registryKey, registryO
 
 });
 ```
+This hook has four parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; the registryOps (useful for messing with codec); and the actual jsonElement you wish to modify.
