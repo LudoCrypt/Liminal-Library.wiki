@@ -20,6 +20,8 @@ public class MyRegistrar implements LimlibRegistrar {
 }
 ```
 
+***
+
 Register _hooks?!_ What's a hook?! Good question hypothetical audience member. In this method, you can add a 'hook' to modify a registry. For example, if you had some biomes you wanted to register outside of using json, heres what that might look like.
 ```java
 public class MyRegistrar implements LimlibRegistrar {
@@ -37,3 +39,16 @@ public class MyRegistrar implements LimlibRegistrar {
 }
 ```
 The `LimlibRegistryHooks#hook` method takes in two parameters: The registry key of the registry you want to modify; then The actual hook. This hook has three parameters: first The registry lookup of everything vanilla's registered in code; The registry key you're hooking into; and The actual registry itself. Note that this is called _after_ that registry is filled up.
+
+***
+Now say you want to be a little mischievous? And edit a registry as its being read! Well, look no further!~ You can use a different kind of hook to change a jsonElement as its being read from the loaded datapacks. Here's an example for changing every biomes' sky color to be red.
+```java
+LimlibRegistryHooks.hook(RegistryKeys.BIOME, (infoLookup, registryKey, registryOps, jsonElement) -> {
+
+	if (jsonElement.getAsJsonObject().has("effects")) {
+		JsonObject effects = jsonElement.getAsJsonObject().get("effects").getAsJsonObject();
+		effects.addProperty("sky_color", 16711684);
+	}
+
+});
+```
