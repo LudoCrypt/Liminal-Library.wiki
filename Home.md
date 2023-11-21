@@ -18,7 +18,7 @@ dependencies {
 You must also go into your libs.versions.toml
 ```toml
 [versions]
-limlib = "8.1.8"
+limlib = "9.2.1"
 
 [libraries]
 ludocrypt_limlib = { module = "com.github.LudoCrypt:Liminal-Library", version.ref = "limlib" }
