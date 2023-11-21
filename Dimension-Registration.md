@@ -4,6 +4,8 @@ In limlib, registering a dimension has never been easier! First, get familiar wi
 To create a new dimension, you have to register a `LimlibWorld` inside your registrar class. Which might look something like this:
 ```java
 public class MyRegistrar implements LimlibRegistrar {
+	
+	public static final Identifier MY_WORLD_ID = new Identifier("modid:myworld");
 
 	public static final LimlibWorld MY_WORLD =
 	new LimlibWorld(
@@ -12,28 +14,85 @@ public class MyRegistrar implements LimlibRegistrar {
 		new DimensionOptions(
 			registry.get(RegistryKeys.DIMENSION_TYPE)
 			.getHolder(RegistryKey
-				.of(RegistryKeys.DIMENSION_TYPE, new Identifier("modid:myworld")))
+				.of(RegistryKeys.DIMENSION_TYPE, MY_WORLD_ID))
 			.get(),
 		new MyChunkGenerator(
 			new FixedBiomeSource(registry
 						.get(RegistryKeys.BIOME)
-						.getHolder(MyBiomes.MY_BIOME)
+						.getHolder(MyBiome.MY_BIOME)
 						.get())
 	)));
+
+	// This is to access our world more easily
+	public static final RegistryKey<World> MY_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, MY_WORLD_ID);
 
 	@Override
 	public void registerHooks() {
 		...
 		LimlibWorld.LIMLIB_WORLD.register(
-			RegistryKey.of(LimlibWorld.LIMLIB_WORLD_KEY, new Identifier("modid:myworld")),
+			RegistryKey.of(LimlibWorld.LIMLIB_WORLD_KEY, MY_WORLD_ID),
 			MY_WORLD,
 			Lifecycle.stable()
-		)
+		);
+		
+		LimlibRegistryHooks.hook(RegistryKeys.BIOME, (infoLookup, registryKey, registry) -> {
+			RegistryEntryLookup<PlacedFeature> features = infoLookup.getRegistryInfo(RegistryKeys.PLACED_FEATURE).get().entryLookup();
+			RegistryEntryLookup<ConfiguredCarver<?>> carvers = infoLookup.getRegistryInfo(RegistryKeys.CONFIGURED_CARVER).get().entryLookup();
+
+			registry.add(MyBiome.MY_BIOME, MyBiome.create(features, carvers), Lifecycle.stable());
+		});
 	}
 
 }
 ```
-Of course edit these to your own specifications, your own dimension type, biome source, chunk generator etc.
+To do this, you also need to specify several properties, which will be explained below.
+
+### Dimension Type
+This defines the functional properties of the world (its height, if beds work, the ambient light, etc.)
+
+More info on dimension types can be found on the Minecraft wiki's [Custom Dimension Type](https://minecraft.wiki/w/Dimension_type) page.
+
+### Biome Source
+This defines how biomes are generated in the world. Most liminal dimensions will only need one biome, so a FixedBiomeSource is recommended.
+You must define your biome source as an argument to your ChunkGenerator.
+
+#### Biome
+The biome of the world mostly defines aesthetic properties of the world (through, like fog and water color. 
+It also technically defines how biomes are [carved](https://minecraft.wiki/w/Custom_carver) and how [features](https://minecraft.wiki/w/Placed_feature) are placed,
+but in limlib one usually moves that responsability to the ChunkGenerator, so all is good.
+
+Here's some boilerplate to set up a custom biome
+
+```java
+public class MyBiome {
+
+	public static final RegistryKey<Biome> MY_BIOME = RegistryKey.of(RegistryKeys.BIOME, MY_WORLD_ID);
+
+	public static Biome create(RegistryEntryLookup<PlacedFeature> features, RegistryEntryLookup<ConfiguredCarver<?>> carvers) {
+		Biome.Builder biome = new Biome.Builder();
+
+		SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+
+		GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(features, carvers);
+
+		BiomeEffects.Builder biomeEffects = new BiomeEffects.Builder();
+		// (your effects here)
+		BiomeEffects effects = biomeEffects.build();
+
+		biome.spawnSettings(spawnSettings.build());
+		biome.generationSettings(generationSettings.build());
+		biome.effects(effects);
+
+		// (biome weather related settings here)
+
+		return biome.build();
+	}
+
+}
+```
+
+More info on biomes can be found on the Minecraft wiki's [Custom Biome](https://minecraft.wiki/w/Custom_biome) page.
+
 ## Effects
 Limlib has some extra features that come along with dimension registration.
 ### Sound Effects
