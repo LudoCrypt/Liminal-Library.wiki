@@ -69,7 +69,17 @@ public class LevelZeroChunkGenerator extends AbstractNbtChunkGenerator {
 }
 ```
 
-Now all of this might seem like a lot, but there's only a few things you really need to know! We're going to explain every method here and what it does and how you might need to use it.
+Now all of this might seem like a lot, but there's only a few things you really need to know! We're going to explain every method here and what it does and how you might need to use it. But before we do that, we must first register our chunk generator codec! No I did not just make those words up.
+
+```java
+public class MyChunkGenerators {
+
+	public static void init() {
+		Registry.register(Registries.CHUNK_GENERATOR, new Identifier("modid:mychunkgenerator"), LevelZeroChunkGenerator.CODEC);
+	}
+
+}
+```
 
 ### Populate Noise
 
