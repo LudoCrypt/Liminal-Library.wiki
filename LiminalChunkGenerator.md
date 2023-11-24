@@ -44,7 +44,7 @@ public class LevelZeroChunkGenerator extends AbstractNbtChunkGenerator {
 	}
 
 	@Override
-	public int getChunkDistance() {
+	public int getPlacementRadius() {
 		return 1;
 	}
 
@@ -85,7 +85,7 @@ public class MyChunkGenerators {
 
 `populateNoise` is called on the generation of every chunk, and is responsible for generating the terrain. If you were to boot up the game now, your world would be empty! This is because we're not doing anything to the chunk.
 
-Note: You should mainly be using the `ChunkRegion` to do all of your worldgen, the other variables are there just in case you should ever need to use them. If you don't know what any of these do, just treat `ChunkRegion` as your world. Don't use the `ServerWorld` as your world, even though it may seem like the correct one to use. This is because you can only take advantage of the [Chunk Distance / Placement Radius](https://github.com/LudoCrypt/Liminal-Library/wiki/LiminalChunkGenerator#chunk-distance--placement-radius) using the `ChunkRegion`
+Note: You should mainly be using the `ChunkRegion` to do all of your worldgen, the other variables are there just in case you should ever need to use them. If you don't know what any of these do, just treat `ChunkRegion` as your world. Don't use the `ServerWorld` as your world, even though it may seem like the correct one to use. This is because you can only take advantage of the [Placement Radius](https://github.com/LudoCrypt/Liminal-Library/wiki/LiminalChunkGenerator#placement-radius) using the `ChunkRegion`
 
 ### Nbt's
 
@@ -120,9 +120,9 @@ To put this nbt in the world, use `generateNbt(chunkRegion, pos, nbtGroup.pick("
 
 You can also generate a certain sub-cuboid of an nbt by passing in a few extra arguments `generateNbt(chunkRegion, new Vec3i(8, 0, 8), pos, pos.add(4, 4, 4), nbtGroup.pick("level_zero_default", random), BlockRotation.NONE, BlockMirror.NONE)` This will generate the nbt at pos, only a 4x4x4 section of it, starting at an offset of 8x0x8 (So in the middle of the nbt).
 
-### Chunk Distance / Placement Radius
+### Placement Radius
 
-Now one of the most important methods in this class is the `getChunkDistance` method. This specifies how many chunks around you want to be able to edit into. Basically, a chunk distance of 0 means you can only edit the single chunk you're working on in the populateNoise method. A chunk distance of 1 means you have a 3x3 area of chunks you can edit into. Its important to only use however many you need, as using too large of numbers can yield strange results.
+Now one of the most important methods in this class is the `getPlacementRadius` method. This specifies how many chunks around you want to be able to edit into. Basically, a placement radius of 0 means you can only edit the single chunk you're working on in the populateNoise method. A placement radius of 1 means you have a 3x3 area of chunks you can edit into. Its important to only use however many you need, as using too large of numbers can yield strange results.
 
 This method is most useful for if you're generating nbt's larger than just one chunk. You might think to just use the subsection method, but this can be expensive if you're doing a lot of rotations, so its generally recommended you just generate the whole thing and use as little subsections as possible. Now, you may occasionally run into an issue where the nbt you're trying to generate is big, say 64x64, but sometimes you might get chunk errors! This is a bug with minecraft's chunk loading, and can easily be fixed by splitting up the 64x64 nbt by generating smaller more managable 32x32 subsections. Importantly, using the biggest subsection we can while still avoiding chunk issues.
 
