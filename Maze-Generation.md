@@ -75,3 +75,17 @@ The `DilateMaze` algorithm simply takes in a maze and expands it according to so
 ### CombineMaze
 The `CombineMaze` algorithm takes in a list of other mazes and stitches them together into one single maze.
 
+## MazePiece
+To help with generation, `MazePiece` is an enum representing the directions a certain maze cell has. To choose a random `MazePiece` with a random `Manipulation`, you can call `MazePiece#getFromCell` which takes in a `CellState` and a `RandomGenerator`. It is important to note, that the manipulations in this method assume that the base case, ie `Manipulation.NONE`, have specific directions according to their state.
+
+The T piece is assumed to go up, left, down, right.
+
+The F piece is assumed to go up, left, down.
+
+The L piece is assumed to go up, left.
+
+The I piece is assumed to go up, down.
+
+The N piece is assumed to go up.
+
+And of course E is empty.
