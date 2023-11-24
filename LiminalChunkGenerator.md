@@ -1,5 +1,3 @@
-# Chunk Generators
-
 A chunk generator is what is responsible for actually generating the terrain of your world.
 In limlib, they are generally used for filling a world with nbt files
 
