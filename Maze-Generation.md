@@ -4,21 +4,21 @@ In limlib there exists a system for handling and generating mazes.
 
 To place a maze in your world you want to give your chunk generator a `MazeGenerator` which can have a generic maze type `MazeGenerator<MazeComponent>` if you aren't doing anything special.
 ```java
-public class CornersTestChunkGenerator extends LiminalChunkGenerator {
+public class LevelZeroChunkGenerator extends LiminalChunkGenerator {
 
-	public static final Codec<CornersTestChunkGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
+	public static final Codec<LevelZeroChunkGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
 		return instance.group(BiomeSource.CODEC.fieldOf("biome_source").stable().forGetter((chunkGenerator) -> {
 			return chunkGenerator.populationSource;
 		}), Codec.INT.fieldOf("width").stable().forGetter((chunkGenerator) -> {
 			return chunkGenerator.mazeGenerator.width;
 		}), Codec.INT.fieldOf("height").stable().forGetter((chunkGenerator) -> {
 			return chunkGenerator.mazeGenerator.height;
-		})).apply(instance, instance.stable(CornersTestChunkGenerator::new));
+		})).apply(instance, instance.stable(LevelZeroChunkGenerator::new));
 	});
 
 	MazeGenerator<MazeComponent> mazeGenerator;
 
-	public CornersTestChunkGenerator(BiomeSource biomeSource, int width, int height) {
+	public LevelZeroChunkGenerator(BiomeSource biomeSource, int width, int height) {
 		super(biomeSource);
 		this.mazeGenerator = new MazeGenerator<MazeComponent>(width, height, /* Cell X Thickness */ 8, /* Cell Y Thickness */ 8, /* Seed Modifier */ 0);
 	}
