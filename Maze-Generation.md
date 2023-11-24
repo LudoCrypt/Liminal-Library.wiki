@@ -1,0 +1,58 @@
+In limlib there exists a system for handling and generating mazes.
+
+## MazeGenerator
+
+To place a maze in your world you want to give your chunk generator a `MazeGenerator` which can have a generic maze type `MazeGenerator<MazeComponent>` if you aren't doing anything special.
+```java
+public class CornersTestChunkGenerator extends LiminalChunkGenerator {
+
+	public static final Codec<CornersTestChunkGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
+		return instance.group(BiomeSource.CODEC.fieldOf("biome_source").stable().forGetter((chunkGenerator) -> {
+			return chunkGenerator.populationSource;
+		}), Codec.INT.fieldOf("width").stable().forGetter((chunkGenerator) -> {
+			return chunkGenerator.mazeGenerator.width;
+		}), Codec.INT.fieldOf("height").stable().forGetter((chunkGenerator) -> {
+			return chunkGenerator.mazeGenerator.height;
+		})).apply(instance, instance.stable(CornersTestChunkGenerator::new));
+	});
+
+	MazeGenerator<MazeComponent> mazeGenerator;
+
+	public CornersTestChunkGenerator(BiomeSource biomeSource, int width, int height) {
+		super(biomeSource);
+		this.mazeGenerator = new MazeGenerator<MazeComponent>(width, height, /* Cell X Thickness */ 8, /* Cell Y Thickness */ 8, /* Seed Modifier */ 0);
+	}
+
+}
+```
+Typically you would have a fixed Cell thickness, you would need one if you'd be using nbt files to generate the maze. So in the constructor of the `MazeGenerator` it's wise to have that be separate from the codec. The actual size of the maze however can usually be left to the codec.
+
+The Seed Modifier is a number to adjust the seed of the maze if you have multiple mazes in a single chunk generator.
+
+To generate it in the world, simply call the `generateMaze` function. You will also need to define two methods, for making a new maze, and decorating a cell.
+```java
+
+@Override
+public CompletableFuture<Chunk> populateNoise(ChunkRegion region, ChunkStatus targetStatus, Executor executor, ServerWorld world, ChunkGenerator generator, StructureTemplateManager structureTemplateManager, ServerLightingProvider lightingProvider, Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter, List<Chunk> chunks, Chunk chunk) {
+	this.mazeGenerator.generateMaze(new Vec2i(chunk.getPos().getStartPos()), chunkRegion, this::newMaze, this::decorateCell);
+	return CompletableFuture.completedFuture(chunk);
+}
+
+public MazeComponent newMaze(ChunkRegion region, Vec2i mazePos, int width, int height, RandomGenerator random) {
+	DepthFirstMaze maze = new DepthFirstMaze(width, height, random);
+	maze.generateMaze();
+	return maze;
+}
+
+public void decorateCell(ChunkRegion region, Vec2i pos, Vec2i mazePos, MazeComponent maze, CellState state, Vec2i thickness, RandomGenerator random) {
+	Pair<MazePiece, Manipulation> piece = MazePiece.getFromCell(state, random);
+
+	if (piece.getFirst() != MazePiece.E) {
+		generateNbt(region, pos.toBlock(), this.nbtGroup.pick(piece.getFirst().getAsLetter(), random), piece.getSecond());
+	}
+}
+```
+
+Like the names suggest, `newMaze` creates a maze, and runs whatever maze algorithm it wants to use. `decorateCell` is run on every cell in the maze and is responsible for putting the blocks into the world.
+
+Keep in mind all the code above is pseudo-code and is there to just give you an idea of what you need to do.
