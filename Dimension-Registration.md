@@ -1,4 +1,3 @@
-# Dimension Registration
 In limlib, registering a dimension has never been easier! First, get familiar with the [Registrar.](https://github.com/LudoCrypt/Liminal-Library/wiki/Registrar#use) Then come back.
 
 ## Limlib World
