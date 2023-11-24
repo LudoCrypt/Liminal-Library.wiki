@@ -1,4 +1,3 @@
-# Registrar
 The registrar allows you to manually add and edit datapack registries before Minecraft loads them.
 ## Getting Started
 To get started, find your quilt.mod.json and add the following to your entrypoints block:
