@@ -122,7 +122,7 @@ You can also generate a certain sub-cuboid of an nbt by passing in a few extra a
 
 ### Chunk Distance / Placement Radius
 
-Now one of the most important methods in this class is the `getChunkDistance` method. This specifies how many chunks around you want to be able to edit into. Basically, a chunk distance of 0 means you can only edit the single chunk you're working on in the populateNoise method. A chunk distance of 1 means you have a 3x3 area of chunks you can edit into (1 manhattan distance away). Its important to only use however many you need, as using too large of numbers can yield strange results.
+Now one of the most important methods in this class is the `getChunkDistance` method. This specifies how many chunks around you want to be able to edit into. Basically, a chunk distance of 0 means you can only edit the single chunk you're working on in the populateNoise method. A chunk distance of 1 means you have a 3x3 area of chunks you can edit into. Its important to only use however many you need, as using too large of numbers can yield strange results.
 
 This method is most useful for if you're generating nbt's larger than just one chunk. You might think to just use the subsection method, but this can be expensive if you're doing a lot of rotations, so its generally recommended you just generate the whole thing and use as little subsections as possible. Now, you may occasionally run into an issue where the nbt you're trying to generate is big, say 64x64, but sometimes you might get chunk errors! This is a bug with minecraft's chunk loading, and can easily be fixed by splitting up the 64x64 nbt by generating smaller more managable 32x32 subsections. Importantly, using the biggest subsection we can while still avoiding chunk issues.
 
