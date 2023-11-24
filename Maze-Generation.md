@@ -56,3 +56,22 @@ public void decorateCell(ChunkRegion region, Vec2i pos, Vec2i mazePos, MazeCompo
 Like the names suggest, `newMaze` creates a maze, and runs whatever maze algorithm it wants to use. `decorateCell` is run on every cell in the maze and is responsible for putting the blocks into the world.
 
 Keep in mind all the code above is pseudo-code and is there to just give you an idea of what you need to do.
+
+## MazeComponent
+
+Now for the actual algorithms used in creating a maze, everything stems from a `MazeComponent`. A `MazeComponent` has an array of `CellState`s corresponding to the actual maze. To create your own `MazeComponent` simply extend it and override the `create` method. In there you can run your algorithm, whatever it may be.
+
+Limlib has a handful of builtin maze generators.
+
+### DepthFirstMaze
+The `DepthFirstMaze` generates a maze using the [depth first search algorithm](https://en.wikipedia.org/wiki/Depth-first_search).
+
+### DepthFirstMazeSolver
+Similarly to the `DepthFirstMaze`, the `DepthFirstMazeSolver` uses the [depth first search algorithm](https://en.wikipedia.org/wiki/Depth-first_search) to 'solve' the maze at a number of starting positions to find an ending position.
+
+### DilateMaze
+The `DilateMaze` algorithm simply takes in a maze and expands it according to some dilation. Even if your maze going in has no empty cells, the dilated maze will always have empty cells from the dilation.
+
+### CombineMaze
+The `CombineMaze` algorithm takes in a list of other mazes and stitches them together into one single maze.
+
