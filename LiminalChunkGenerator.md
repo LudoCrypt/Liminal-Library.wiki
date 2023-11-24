@@ -85,6 +85,8 @@ public class MyChunkGenerators {
 
 `populateNoise` is called on the generation of every chunk, and is responsible for generating the terrain. If you were to boot up the game now, your world would be empty! This is because we're not doing anything to the chunk.
 
+Note: You should mainly be using the `ChunkRegion` to do all of your worldgen, the other variables are there just in case you should ever need to use them. If you don't know what any of these do, just treat `ChunkRegion` as your world. Don't use the `ServerWorld` as your world, even though it may seem like the correct one to use. This is because you can only take advantage of the [Chunk Distance / Placement Radius](https://github.com/LudoCrypt/Liminal-Library/wiki/LiminalChunkGenerator#chunk-distance--placement-radius) using the `ChunkRegion`
+
 ### Nbt's
 
 Now let's see what we can do with nbt's! If you don't know, nbt files are minecraft's way of storing structures. You can make these using a structure block, simply build your structure, place a structure block, figure out the right bounds, and click save! These are saved in the world folder, under 'generated' subfolder. If you want to look at the inside of your nbt, See [Nbt Explorer.](https://github.com/jaquadro/NBTExplorer/releases)
