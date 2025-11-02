@@ -126,7 +126,7 @@ So creating an NbtGroup using the builder, pass that into your AbstractNbtChunkG
 
 To put this nbt in the world, use `generateNbt(chunkRegion, pos, nbtGroup.pick("level_zero_default", random))`, you can also pass in a `Manipulation`, which is just a pair of `BlockRotation` and `BlockMirror`. This, like the name suggests, places that nbt in that position with that rotation and mirror.
 
-You can also generate a certain sub-cuboid of an nbt by passing in a few extra arguments `generateNbt(chunkRegion, new Vec3i(8, 0, 8), pos, pos.add(4, 4, 4), nbtGroup.pick("level_zero_default", random))` This will generate the nbt at pos, only a 4x4x4 section of it, starting at an offset of 8x0x8 (So in the middle of the nbt).
+You can also generate a certain sub-cuboid of an nbt by passing in a few extra arguments `generateNbt(chunkRegion, new Vec3i(8, 0, 8), pos, pos.add(4, 4, 4), nbtGroup.pick("level_zero_default", random))` This example will generate the nbt at pos, only a 4x4x4 section of it, starting at an offset of 8x0x8 (So in the middle of the nbt).
 
 ### Placement Radius
 
