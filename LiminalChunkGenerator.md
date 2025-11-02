@@ -91,6 +91,16 @@ Now let's see what we can do with nbt's! If you don't know, nbt files are minecr
 
 Now to actually use these in our code, we first need to look at the `createGroup` method, and what an NbtGroup is. An NbtGroup here is a container for every nbt your chunk generator should want to use, as well as sorting them into categories when applicable. Say you had a few different kinds of pieces, for example in a maze, you'd need 5 different types of pieces. A ╻ piece, A ┏ piece, A ┳ piece, A ━ piece, and A ╋ piece. Every piece in a maze can be made up with these five patterns using rotations if necessary. To have variation, you'd want multiple different builds of this same piece but with slightly different stuff on it! An NbtGroup lets us streamline this!
 
+```java
+public static NbtGroup createGroup() {
+	return NbtGroup.Builder.create(MyRegistrar.MY_WORLD_ID)
+			.with("level_zero_default", 1, 4)
+			.with("level_zero_bottom", "level_zero_bottom_a", "level_zero_bottom_b", "level_zero_bottom_extra")
+			.with("level_zero_top")
+			.build();
+}
+```
+
 In the NbtGroup builder, using the `with` function lets you add a 'group' with a list of entries. You first specify the group name, and then either a range of numbers (that automatically add 'struct_1' 'struct_2' ... 'struct_n' adding a "_n" after the group name), or manually typing out each entry yourself, or leaving it empty just uses the same name as the group. These groups correspond to folders, and each entry corresponds to an nbt file. For our above example, heres what the file tree would look like.
 
 ```kotlin
